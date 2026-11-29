@@ -1,0 +1,14 @@
+{
+  "candidate_count": 0,
+  "context_digest": "ff50d5e01fd2a51345c34b8d1516a2884baa3a3183e9519c19e171e2fae2c09f",
+  "finite_directed_lag_scores": 6,
+  "kernel_signature": "423f1b0ae0cdbe43d27b2d37990c7318b6e1db58db3681f7a50e8577a4628255",
+  "mode": "vectorized_rebuild",
+  "session_date": "2026-11-23",
+  "source_price_digest": "a5e31b4010e1323a5ab7cbed523f04a8dbf444f6e2aa5860346d70a040023af5",
+  "status": "observed_candidate_snapshot",
+  "tested_directed_lag_slots": 6,
+  "verification": "vectorized_rebuild_agreement",
+  "window_end": "2026-11-23",
+  "window_start": "2026-08-18"
+}
