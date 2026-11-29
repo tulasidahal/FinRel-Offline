@@ -1,0 +1,23 @@
+{
+  "app": "finrel_shadow",
+  "source_capture": "finrel_november",
+  "source_calls": 32,
+  "source_output_hashes_verified": 68,
+  "capture_manifest_verified": true,
+  "local_test_python": "3.13.5",
+  "local_test_harness": "minimal Django command/settings substitute; real Django integration not tested here",
+  "original_server_python": "3.12.3",
+  "original_server_packages": {
+    "Django": "4.2",
+    "numpy": "2.2.3",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3",
+    "clickhouse-driver": "0.2.9"
+  },
+  "strict_comparison": [
+    "DIFFER candidates.json captured 17 replayed 17",
+    "MATCH context.json captured 17 replayed 17",
+    "MATCH manifest.json captured 17 replayed 17"
+  ],
+  "data_redistribution": "pending author/data-owner clearance; private capture classification preserved"
+}

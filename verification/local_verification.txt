@@ -1,0 +1,4 @@
+MATCH context.json 17 artifacts
+MATCH manifest.json 17 artifacts
+NUMERICAL MATCH {"absolute_tolerance": 1e-12, "candidate_rows": 11298, "maximum_absolute_difference": 2.220446049250313e-16, "nonidentical_scores": 55, "order_checked": false, "snapshots": 17}
+PASS: selected captured server results reproduced; production timing and historical paper parity are not tested.
