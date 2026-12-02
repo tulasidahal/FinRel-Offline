@@ -1,0 +1,250 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,cite,url,balance}
+\usepackage{microtype}
+\usepackage{array,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\newcommand{\FinRel}{\textsc{FinRel}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{4pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{document}
+\title{FinRel: Versioned Financial Data Management for Incremental Discovery of Evolving Cross-Asset Dependencies}
+\author{\IEEEauthorblockN{[Author names to be verified]}
+\IEEEauthorblockA{Institution and industry affiliation to be verified\\City and country to be verified\\Author email addresses to be verified}}
+\maketitle
+
+\begin{abstract}
+Financial research-data operations must explain which price basis produced a cross-asset candidate, which rolling scores change after a correction, and what a system had recorded at a specified time. We present \FinRel{}, a DuckDB-backed prototype combining source-preserving reconciliation, incremental lagged-correlation maintenance, bounded correction replay, and valid-time/system-time candidate retrieval. In a Nepal Stock Exchange study, 308,005 of 540,520 matched symbol--date closes differ by more than NPR~0.01 across two user-mapped price bases; 93.91\% of consecutive mismatching pairs with valid ratios change by less than 1\%. A full-cyclic-group maxT test evaluates 1,900 directed pair--lag hypotheses under three real-return specifications and detects none at family-wise $\alpha=0.05$. Across 600 controlled correction trials, bounded replay is 10.58$\times$ faster than full recomputation and 5.57$\times$ faster than checkpoint-suffix replay, with maximum correlation error $1.01\times10^{-14}$. At 479 series, a 120-date window, and 1,144,810 directed pair--lags, the compiled update kernel has 3.07-ms median per-date latency, compared with 53.2-ms NumPy and 16.6-s DuckDB SQL exhaustive snapshot recomputation. We distinguish measured market data from synthetic and controlled fixtures and make no causal or investment claim.
+\end{abstract}
+\begin{IEEEkeywords}
+Financial time series, lead--lag analysis, temporal data management, incremental computation, data provenance, reproducible experiments.
+\end{IEEEkeywords}
+
+\section{Introduction}
+A lead--lag score is useful to a financial research-data team only when its provenance and revision behavior are explainable. A historical relationship can change because a source price basis differs, an earlier observation is corrected, or an analyst queries another system-time version. Recomputing a correlation matrix does not answer which input vintage was used, which derived windows became invalid, or whether a candidate passed a statistical validation gate.
+
+\FinRel{} addresses this lifecycle around exploratory cross-asset association. It preserves source identities, maintains rolling pair--lag scores with six sufficient statistics, bounds correction replay by the finite influence horizon, and stores candidate versions with explicit valid-time and system-time intervals. Its NEPSE evaluation uses two daily OHLCV sources and a claim-level evidence ledger. Financial news, sentiment, floorsheet transactions, and fundamentals are outside the reported experiments. The contributions are: (1) duplicate-safe source reconciliation that separates price-basis divergence from conflicting records; (2) an incremental six-sum engine and correction-aware replay; (3) bitemporal retrieval with candidate/validated status separation; and (4) measured statistical, correctness, query, and scaling evidence.
+
+\section{Related Work}
+Financial lead--lag analysis includes streaming filtered and lagged correlation (FilCorr) \cite{zhong2020}, pairwise lead--lag networks for multivariate series \cite{bennett2022}, and temporal graph learning for financial lead--lag detection \cite{krstev2026}. \FinRel{} does not introduce a new dependence statistic or claim superiority over these methods. It focuses on the data-management work surrounding a candidate: source-basis lineage, finite correction impact, historical candidate retrieval, and explicit separation of candidate scores from validated relationships.
+
+The database foundations are complementary. SQL:2011 formalizes application-time and system-time periods, corresponding to valid time and transaction/system time \cite{kulkarni2012}. \FinRel{} uses explicit interval columns in DuckDB \cite{raasveldt2019} to support these two as-of dimensions; it does not implement the SQL:2011 temporal syntax. Delta Lake provides transaction-log-based table versioning and time travel for data lakes \cite{armbrust2020}; our narrower versioning unit is a derived pair--lag candidate rather than an entire table snapshot. DBToaster uses recursive finite differencing for general incremental view maintenance \cite{koch2014}; \FinRel{} specializes incremental maintenance to rolling Pearson scores and a bounded correction horizon. Database provenance research distinguishes why-, how-, and where-provenance \cite{cheney2009}; our lineage records source labels, file identity, and evidence paths, but does not implement provenance semirings. The contribution is the composition of these ideas for a financial research-data workflow, not a replacement for general temporal databases, data lakes, incremental-view systems, or formal provenance models.
+
+\section{Data and Source Semantics}
+\subsection{Price archives and reconciliation}
+The adjusted-labelled source contains 540,729 rows and the daywise source 553,176 rows, each covering 479 symbols and 6,642 observed dates from July 20, 1997, through November 13, 2026. The source mapping is user-confirmed: \texttt{livedata\_daywiselivedata} is treated as raw/unadjusted and \texttt{livedata\_adjusted} as adjusted. This classification does not independently verify issuer-level corporate-action factors or historical adjustment vintages.
+
+The adjusted source has no duplicate symbol--date keys. The daywise source has 1,640 duplicate-key groups; all duplicate groups have identical parsed OHLCV values, leaving 551,536 unique consistent keys after duplicate validation. The sources share 540,520 symbol--date keys; 209 adjusted-source keys are unmatched. Of the matched keys, 308,005 closes differ by more than NPR~0.01 (56.98\%), while 232,515 differ by no more than NPR~0.01. The adjusted source has 159 nonpositive closes. Mismatches occur in 370 of 479 symbols; the top 10 and top 20 symbols account for 10.56\% and 20.31\% of mismatch keys, respectively.
+
+Among 306,448 consecutive mismatching observation pairs with valid ratios, 287,776 (93.91\%) have a multiplicative ratio change below 1\%. There are 1,660 ratio steps of at least 5\% and 388 of at least 20\%. Persistent scale differences and abrupt ratio steps are therefore different diagnostics: the former motivate explicit source-basis lineage, while the latter identify observations for targeted review. Neither pattern identifies a corporate action without authoritative issuer-level factor records.
+
+\begin{table}[t]
+\caption{Source reconciliation checks}
+\label{tab:source}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{Y r r}
+\toprule
+\textbf{Check} & \textbf{Adjusted} & \textbf{Daywise}\\
+\midrule
+Source rows & 540,729 & 553,176\\
+Distinct symbols & 479 & 479\\
+Observed dates & 6,642 & 6,642\\
+Duplicate symbol--date groups & 0 & 1,640\\
+Conflicting duplicate groups & -- & 0\\
+Unique consistent daywise keys & -- & 551,536\\
+\midrule
+Nonpositive closes & 159 & --\\
+Unmatched adjusted-source keys & 209 & --\\
+Matched keys across sources & \multicolumn{2}{r}{540,520}\\
+Close difference $>\mathrm{NPR}\ 0.01$ & \multicolumn{2}{r}{308,005 (56.98\%)}\\
+Close difference $\leq\mathrm{NPR}\ 0.01$ & \multicolumn{2}{r}{232,515 (43.02\%)}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Return panel and candidate definition}
+For each positive observed close, log returns are computed only when both adjacent source-observed closes are positive; missing values are not forward-filled. Lags refer to adjacent source-observed dates, not an independently certified NEPSE session calendar. The latest validation panel contains 20 securities over 120 observed dates, May 8--November 13, 2026. For ordered instruments $(i,j)$, lag $\ell\in\{1,\ldots,5\}$, and trailing window $W=120$, the matched set contains dates with finite $r_{i,t-\ell}$ and $r_{j,t}$. A candidate score is
+\begin{equation}
+\rho_{ij\ell,t}=\operatorname{Corr}\left(\{r_{i,s-\ell}\}_{s\in\mathcal I},\{r_{j,s}\}_{s\in\mathcal I}\right),
+\label{eq:rho}
+\end{equation}
+where $|\mathcal I|\geq80$. With $N=20$ and five positive lags, the directed family contains $N(N-1)L=1,900$ hypotheses. A lagged association is not evidence of causality or profitability \cite{granger1969}.
+
+\section{System Design and Industry Workflow}
+\subsection{Architecture}
+Figure~\ref{fig:architecture} shows the operational path. Original source rows remain separate; reconciliation adds a comparison layer rather than overwriting one feed with another. The return panel feeds the rolling engine, whose candidates pass through a statistical gate before publication to the bitemporal store. Controlled corrections follow a separate checkpoint/replay path; the exported counterfactual versions are kept distinct from published candidates.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,align=center,text width=1.52in,minimum height=0.78in,font=\footnotesize,inner sep=4pt},
+  arr/.style={-{Latex[length=2mm]},thick},
+  corr/.style={-{Latex[length=2mm]},thick,dashed}
+]
+\node[box] (src) {Source archives\\Adjusted OHLCV\\Raw/daywise OHLCV};
+\node[box,right=0.20in of src] (audit) {Source audit and lineage\\Hashes, duplicate keys, matched dates, ratio diagnostics};
+\node[box,right=0.20in of audit] (panel) {Return panel\\Positive closes, observed-date alignment, missingness};
+\node[box,right=0.20in of panel] (engine) {Incremental engine\\Six sums per pair--lag\\Checkpointed rolling scores};
+\node[box,below=0.50in of panel] (gate) {Validation gate\\Full-family maxT\\Candidate status retained};
+\node[box,left=0.20in of gate] (store) {Bitemporal store\\VALID FROM/TO\\SYSTEM FROM/TO};
+\node[box,left=0.20in of store] (analyst) {Analyst and audit query\\VALID AT + KNOWN AT\\Source and score history};
+\node[box,below=0.50in of engine] (replay) {Correction workflow\\Restore checkpoint before $d$\\Replay through $d+W+L-1$};
+\draw[arr] (src) -- (audit);
+\draw[arr] (audit) -- (panel);
+\draw[arr] (panel) -- (engine);
+\draw[arr] (engine.south) -- (gate.north);
+\draw[arr] (gate) -- (store);
+\draw[arr] (store) -- (analyst);
+\draw[corr] (replay.north) -- (engine.south);
+\end{tikzpicture}
+\caption{\FinRel{} dataflow. Source reconciliation, candidate scoring, validation, and temporal publication are separate stages; controlled corrections use a bounded replay path rather than mutating the source archive.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Incremental maintenance and correction replay}
+For each ordered pair and lag, \FinRel{} stores $S=(n,S_x,S_y,S_{xx},S_{yy},S_{xy})$. The Pearson score follows from
+\begin{equation}
+\rho=\frac{nS_{xy}-S_xS_y}{\sqrt{(nS_{xx}-S_x^2)(nS_{yy}-S_y^2)}}.
+\label{eq:sums}
+\end{equation}
+When the window advances, the expired matched pair is subtracted and the new matched pair is added under the same missingness predicate. This requires $O(N^2L)$ updates per observed date, compared with $O(N^2LW)$ for an exhaustive window scan. Across the 15 tested $(N,W)$ configurations, the Numba state matched the exhaustive NumPy reference in 15/15 cases; the DuckDB SQL snapshot matched it in 15/15 cases.
+
+A correction at source-observed position $d$ can affect target snapshots through $d+W+L-1$. The bounded procedure restores the latest checkpoint strictly before $d$ and replays through $\min(T-1,d+W+L-1)$. This finite horizon follows from the rolling window and maximum lag; it does not remove the work between the checkpoint and correction. The replay-session count therefore includes checkpoint-to-correction restoration plus the affected horizon. Checkpoints in this prototype copy in-memory history; durable checkpoint storage and crash recovery were not benchmarked.
+
+\subsection{Temporal candidate store}
+Following the standard valid-time/transaction-time distinction \cite{jensen1999}, the store records valid-time intervals for the market-date range represented by a candidate and system-time intervals for when the database published that version. A row is visible at market date $v$ and database time $k$ only when $v_f\leq v$ and ($v_t$ is open or $v<v_t$), and $s_f\leq k$ and ($s_t$ is open or $k<s_t$). Queries apply both dimensions using \texttt{VALID AT} and \texttt{KNOWN AT} predicates. This is an explicit-column implementation of bitemporal semantics, not a full SQL:2011 temporal-table implementation. The validation flag is separate from the candidate score: a finite correlation with sufficient observations remains a candidate until it passes the chosen statistical gate.
+
+\subsection{Industry workflow scenario}
+Consider a research-data operations team receiving refreshed adjusted-price and raw/daywise exports at month-end. The data engineer registers both source identities and hashes, reconciles symbol--date keys, and checks repeated OHLCV rows before analysts compare candidate networks. In the measured archives, the daywise feed has 1,640 duplicate-key groups with identical OHLCV values, while 308,005 of 540,520 matched closes differ by more than NPR~0.01. Because 93.91\% of consecutive mismatching pairs with valid ratios change relative scale by less than 1\%, the engineer preserves both source bases and flags abrupt ratio steps for review instead of automatically overwriting one feed. The analyst selects a declared basis and rolling window, then inspects candidate scores with their lineage and validation status. In the latest 20-security family, maxT detects none of 1,900 hypotheses at family-wise $\alpha=0.05$, so the system retains exploratory candidates rather than publishing validated dependencies. In the controlled correction trial, the engine restores the checkpoint before $d$ and recalculates affected pair--lag states through $d+W+L-1$. Counterfactual correction-branch results are stored separately from the published candidate table. An auditor can query the real candidate snapshot with market-valid and system-recorded predicates, but a historical sequence of live source corrections was not available.
+
+The ingestion, reconciliation, score calculation, local temporal retrieval, and controlled correction replay were executed. The supplied archives contained neither source-reported historical correction versions nor verified historical publication timestamps; the one-time publication of 32,300 real candidates and the counterfactual correction branches were evaluated separately. The scenario illustrates a research-data operations workflow, not observed customer deployment.
+
+\section{Experimental Evaluation}
+\subsection{Statistical validation}
+We use a single-step maxT procedure. In each of $B=19,999$ replicates, every instrument series receives an independent uniform circular shift over the full cyclic group, including the identity shift, a surrogate-data construction \cite{theiler1992}. The replicate statistic is the maximum absolute correlation over all ordered pairs and lags, giving a single-step maxT adjustment \cite{westfall1993}. For observed score $r_h$, the family-wise adjusted value is
+\begin{equation}
+p_{h,\max T}=\frac{1+\sum_{b=1}^{B}\mathbb{1}[M_b\geq|r_h|]}{B+1},
+\label{eq:maxt}
+\end{equation}
+where $M_b$ is the replicate maximum over the 1,900-hypothesis family. The minimum adjusted-$p$ resolution is $5\times10^{-5}$. The test is conditional on the full-cyclic-group shift null; it does not prove the absence of dependence under other market processes.
+
+\begin{table}[t]
+\caption{Real-data maxT family-wise results}
+\label{tab:maxt}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{0.39\columnwidth}rrr}
+\toprule
+\textbf{Specification} & \textbf{Max $|r|$} & \textbf{Null q$_{.95}$} & \textbf{Min. adj. $p$}\\
+\midrule
+Adjusted raw & 0.448548 & 0.692386 & 0.9940\\
+Adjusted, market-residualized & 0.514403 & 0.610776 & 0.1430\\
+Daywise raw & 0.491660 & 0.673135 & 0.9254\\
+\midrule
+Discoveries, FWER $\alpha=0.05$ & \multicolumn{3}{r}{0 / 1,900 each}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All observed maxima are below their corresponding empirical 95th-percentile null cutoffs; no hypothesis is detected at family-wise $\alpha=0.05$. The conclusion is limited to this latest 20-security, 120-observed-date panel and this null model. It is not evidence that cross-asset dependencies do not exist.
+
+Two synthetic validation suites are reported separately. The higher-replication suite used 999 permutations per replicate, 100 planted AR(1) panels with a lag-2 coefficient of 0.9, and 100 global-null panels: planted-edge detection was 93/100 (Wilson 95\% interval [0.863, 0.966]) and global-null FWER was 4/100 (interval [0.016, 0.098]). A distinct coefficient sweep used 199 permutations per replicate and 20 planted panels at each coefficient: detection was 0/20, 7/20, 15/20, and 17/20 for coefficients 0.2, 0.4, 0.6, and 0.9; its separate 30-panel null check rejected 0/30. The 999-permutation suite and 199-permutation sweep are distinct experiments, not conflicting estimates from one run. Their results are not pooled, are not market observations, and do not establish empirical market power or universal FWER calibration.
+
+\subsection{Correction replay}
+The replay experiment uses a 20-series, 2,035-date observed-return panel, $W=120$, $L=5$, minimum 80 matched observations, checkpoint interval 50, and 30 controlled correction positions with 20 repetitions each (600 trials per method). Each correction injects $+0.01$ into one finite log-return cell; it is not a source-reported vendor revision.
+
+\begin{table}[t]
+\caption{Controlled correction-replay measurements}
+\label{tab:replay}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{Y r r r}
+\toprule
+\textbf{Method} & \textbf{Median (ms)} & \textbf{p95 (ms)} & \textbf{Sessions}\\
+\midrule
+Full recomputation & 195.73 & 214.06 & 2,035.0\\
+Checkpoint-suffix & 103.09 & 197.76 & 1,035.0\\
+Bounded window & 18.49 & 22.25 & 150.5\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bounded replay is 10.58$\times$ faster than full recomputation and 5.57$\times$ faster than checkpoint-suffix replay by median latency. Correctness was checked using 7,144 intermediate six-sum comparisons and 264 sampled exhaustive-reference comparisons. The maximum absolute correlation error at the sampled exhaustive comparisons was $1.005\times10^{-14}$. Figure~\ref{fig:results} shows per-position medians: full recomputation remains nearly constant, checkpoint-suffix work decreases as corrections approach the panel end, and bounded replay tracks the finite affected horizon. The session count includes checkpoint restoration distance as well as the bounded impact interval.
+
+\subsection{Temporal retrieval and the 6.79M-row fixture}
+The production candidate table contains 32,300 versions: 30,400 from the adjusted source and 1,900 from the daywise source. Zero rows passed the validation gate, and zero source-reported historical correction versions were supplied. All 32,300 rows share one system-time publication timestamp and have open system-time end intervals; therefore the production table demonstrates as-of retrieval over a published candidate snapshot, not a historical record of independently timestamped market corrections.
+
+\begin{table}[t]
+\caption{Production candidate-table query measurements}
+\label{tab:temporal}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{Y r r r}
+\toprule
+\textbf{Query workload} & \textbf{Rows} & \textbf{Median (ms)} & \textbf{p95 (ms)}\\
+\midrule
+VALID AT only & 5,700 & 10.40 & 13.76\\
+KNOWN AT only & 32,300 & 36.77 & 45.21\\
+Combined bitemporal & 5,700 & 13.53 & 17.35\\
+Adjusted vintage & 3,800 & 14.61 & 19.76\\
+Daywise vintage & 1,900 & 11.66 & 14.48\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each production-candidate query used 120 timed executions and matched an independent brute-force reference. A separate controlled counterfactual fixture contains 6,786,800 replay edge-version rows across 30 correction branches. Its branch-scoped valid/system-time query returned 1,900 rows and matched independent Python filtering exactly; the median was 2.214~ms and p95 was 2.591~ms over 30 timed runs after five warmups. The 2.214-ms fixture and 13.528-ms production medians are not a size-controlled comparison. The branch-specific fixture predicate returns 1,900/6,786,800 rows (0.028\%); the production query returns 5,700/32,300 rows (17.65\%). Their filters, output sizes, timing repetitions, and execution contexts differ. A query profile or matched selectivity experiment was not retained, so no causal claim about indexing, pruning, or storage layout follows from the apparent inversion. The fixture's one-time Parquet-to-table load took 6.806~s and is excluded from query latency.
+
+\subsection{Scaling and refresh cost}
+Scaling covers $N\in\{20,50,100,250,479\}$ and $W\in\{60,120,250\}$ with five lags. The benchmark filters the adjusted-labelled source to 2024 onward, leaving 217,118 rows over 661 observed dates. For $N\leq250$, universes use non-index securities selected by observed-return coverage. The full $N=479$ universe comprises 462 securities and 17 market/sector index series, giving $479\cdot478\cdot5=1,144,810$ directed pair--lags. This retrospective universe is not a point-in-time investable universe.
+
+\input{scaling_table.tex}
+
+The operational comparison asks how each implementation refreshes all current pair--lag scores after one new observed date arrives. At $N=479$, $W=120$, the Numba incremental update p50/p95 is 3.072/4.069~ms; exhaustive NumPy snapshot p50 is 53.176~ms; and the DuckDB SQL self-join/aggregate snapshot p50 is 16.565~s. These are alternative ways to refresh the same current pair--lag family following one new observed date: reusing rolling state costs about 17.3$\times$ less than exhaustive NumPy and about 5,390$\times$ less than the straightforward DuckDB SQL self-join/aggregate formulation at this configuration. The speed ratios compare measured local refresh costs, not matched internal kernels or optimized SQL incremental-view maintenance. The SQL query uses four threads and \texttt{COUNT}/\texttt{CORR}, with one-time data loading excluded. Across 661 updates, Numba totals 2.017~s; the Python-object implementation takes 57.220~s (28.37$\times$). Figure~\ref{fig:results} plots the $W=120$ p50 trend. All 15 Numba and 15 SQL configurations matched their exhaustive NumPy references. The runs used Linux x86-64 on an AMD EPYC 9V74 host, with a container quota of four CPU cores and 4~GiB memory; software versions were Python 3.13.5, DuckDB 2.0.0, Numba 0.65.1, NumPy 2.3.5, and pandas 2.2.3. Reported timings are local prototype measurements under this resource limit, not service-level guarantees.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_replay_by_position.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_scaling_w120.png}
+\end{minipage}
+\caption{Measured refresh behavior. Left: median replay latency at each of 30 correction positions (20 trials per position; logarithmic latency axis). Right: p50 refresh latency versus universe size at $W=120$, $L=5$; Numba is per-date incremental update latency, while NumPy and SQL are exhaustive latest-snapshot recomputation latencies.}
+\label{fig:results}
+\end{figure*}
+
+\section{Lessons Learned and Limitations}
+The experiments suggest four operational lessons. First, source disagreement and data corruption are different conditions: identical repeated OHLCV rows can be deduplicated safely, while persistent cross-feed ratios call for source-basis lineage rather than automatic correction. Second, replay cost is determined by both checkpoint distance and the finite $W+L-1$ impact horizon; a checkpoint alone does not bound the work to a constant number of rows. Third, valid time and system time answer different audit questions, but a single publication timestamp cannot reconstruct when a market source first became publicly available. Fourth, candidate generation and validation must remain separate: the real-data maxT family had no detections, so the temporal store correctly retains exploratory candidates without promoting them to validated dependencies.
+
+The evaluation is retrospective. Neither price source has independently verified issuer-level corporate-action factor vintages, and no official exchange-session calendar or historical source-availability timestamps were supplied. The maxT conclusion is conditional on its full-cyclic-group shift null; synthetic tests are controlled diagnostics. The temporal production table has one publication timestamp, no validated edges, and no imported source-reported correction versions. The replay injections are controlled fixtures. The prototype was benchmarked locally; customer deployment, production throughput, users, uptime, incident rates, and service-level objectives were not measured. The 4-core quota, 4-GiB memory limit, and package versions used for these runs are recorded in the accompanying ledger.
+
+\section{Conclusion}
+\FinRel{} composes source-vintage reconciliation, incremental six-sum correlation, bounded correction replay, and valid-time/system-time candidate retrieval into an auditable financial research-data workflow. The NEPSE archives show widespread price-basis divergence but mostly stable consecutive mismatch ratios. The latest real-data maxT family yields no family-wise detections. Controlled replay matches exhaustive references to approximately $10^{-14}$ while reducing median replay time, and the compiled update engine refreshes a 479-series, 1,144,810-pair--lag family with millisecond per-date latency under the measured environment. These results support the feasibility of a revision-aware research-data workflow; they do not establish causal relationships, profitable signals, or historical point-in-time correctness.
+
+\section*{Artifact and Data Availability}
+The supplementary bundle provides editable LaTeX, a 455-record claim ledger, figure-reproduction and verification scripts, recorded replay/scaling CSVs, tables, and figures. A public repository will be released with the camera-ready version. Original market SQL dumps are excluded pending redistribution authorization; full source ingestion requires separately authorized copies. The bundle does not include all original experiment intermediates.
+
+\section*{AI-Generated Content Acknowledgement}
+OpenAI ChatGPT (GPT-6) assisted with Python/SQL code, experiment-command orchestration, ledger checks, drafting the abstract and Sections I--VII, the artifact statement, the TikZ architecture (Fig.~1), plots derived from recorded CSVs (Fig.~2), and formatting Tables~I--V. It did not generate market observations or experimental outcomes and is not an author. The authors are responsible for validity, originality, data rights, and final text.
+
+\begin{thebibliography}{99}
+\bibitem{zhong2020} S. Zhong, V. M. A. de Souza, and A. Mueen, ``FilCorr: Filtered and Lagged Correlation on Streaming Time Series,'' in \emph{Proc. IEEE Int. Conf. Data Mining (ICDM)}, 2020, pp. 1436--1441.
+\bibitem{bennett2022} S. Bennett, M. Cucuringu, and G. Reinert, ``Lead--lag detection and network clustering for multivariate time series with an application to the US equity market,'' \emph{Machine Learning}, vol. 111, pp. 4497--4538, 2022.
+\bibitem{krstev2026} I. Krstev, D. Rigoni, I. Mishkovski, and L. Pasa, ``A Temporal Graph Learning Framework for Lead-Lag Detection in Financial Markets,'' \emph{Machine Learning}, vol. 115, art. 173, 2026.
+\bibitem{kulkarni2012} K. G. Kulkarni and J.-E. Michels, ``Temporal features in SQL:2011,'' \emph{SIGMOD Record}, vol. 41, no. 3, pp. 34--43, 2012, doi: 10.1145/2380776.2380786.
+\bibitem{armbrust2020} M. Armbrust \emph{et al.}, ``Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores,'' \emph{Proc. VLDB Endowment}, vol. 13, no. 12, pp. 3411--3424, 2020, doi: 10.14778/3415478.3415560.
+\bibitem{koch2014} C. Koch, Y. Ahmad, O. Kennedy, M. Nikolic, A. N\"otzli, D. Lupei, and A. Shaikhha, ``DBToaster: Higher-order delta processing for dynamic, frequently fresh views,'' \emph{The VLDB Journal}, vol. 23, no. 2, pp. 253--278, 2014, doi: 10.1007/s00778-013-0348-4.
+\bibitem{cheney2009} J. Cheney, L. Chiticariu, and W. C. Tan, ``Provenance in databases: Why, how, and where,'' \emph{Foundations and Trends in Databases}, vol. 1, no. 4, pp. 379--474, 2009, doi: 10.1561/1900000006.
+\bibitem{granger1969} C. W. J. Granger, ``Investigating causal relations by econometric models and cross-spectral methods,'' \emph{Econometrica}, vol. 37, no. 3, pp. 424--438, 1969.
+\bibitem{jensen1999} C. S. Jensen and R. T. Snodgrass, ``Temporal data management,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol. 11, no. 1, pp. 36--44, 1999.
+\bibitem{raasveldt2019} M. Raasveldt and H. M\"uhleisen, ``DuckDB: An embeddable analytical database,'' in \emph{Proc. ACM SIGMOD}, 2019, pp. 1981--1984.
+\bibitem{theiler1992} J. Theiler, S. Eubank, A. Longtin, B. Galdrikian, and J. D. Farmer, ``Testing for nonlinearity in time series: The method of surrogate data,'' \emph{Physica D}, vol. 58, nos. 1--4, pp. 77--94, 1992.
+\bibitem{westfall1993} P. H. Westfall and S. S. Young, \emph{Resampling-Based Multiple Testing: Examples and Methods for P-Value Adjustment}. New York, NY, USA: Wiley, 1993.
+\end{thebibliography}
+\end{document}

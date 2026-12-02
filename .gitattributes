@@ -1,0 +1,8 @@
+# Preserve original byte hashes across Windows/Linux checkouts.
+finrel_shadow/** -text
+inputs/** -text
+reference_outputs/** -text
+verification/** -text
+paper_artifact/** -text
+
+data/** -text

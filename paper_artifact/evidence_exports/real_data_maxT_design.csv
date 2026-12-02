@@ -1,0 +1,4 @@
+﻿Specification,Family size,Permutations per replicate,Minimum adjusted-p resolution,FWER alpha,Discoveries,Ledger row references
+Adjusted raw,1900,19999,5e-05,0.05,0,24-29;422-423
+"Adjusted, market-residualized",1900,19999,5e-05,0.05,0,30-34;424-425
+Daywise raw,1900,19999,5e-05,0.05,0,48-52;426-427

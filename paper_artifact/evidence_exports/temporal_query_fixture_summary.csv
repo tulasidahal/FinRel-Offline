@@ -1,0 +1,15 @@
+﻿Metric,Value,Unit,Evidence
+Production candidate versions,32300,versions,280
+Adjusted-source candidate versions,30400,versions,281
+Daywise-source candidate versions,1900,versions,283
+Production validated rows,0,rows,282;284
+Distinct production system_from timestamps,1,timestamps,407
+Production rows with open system_to,32300,versions,408
+Controlled fixture rows,6786800,rows,398
+Controlled fixture branches,30,branches,Paper p.4; ledger context
+Controlled fixture rows returned,1900,rows,402
+Controlled fixture median latency,2.2140925011626678,ms,399
+Controlled fixture p95 latency,2.5909374986440517,ms,400
+Controlled fixture timed runs,30,runs,401
+Controlled fixture brute-force equality,True,boolean,403
+Controlled fixture build/load,6.806369710000581,seconds,404

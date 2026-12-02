@@ -1,0 +1,28 @@
+{
+  "source": "real adjusted-price return panel, controlled +0.01 corrections (not vendor revisions)",
+  "implementation": "new vectorized operational engine; not historical timing parity",
+  "positions": 30,
+  "repetitions": 20,
+  "trials_per_method": 600,
+  "intermediate_comparisons": 7144,
+  "exhaustive_comparisons": 264,
+  "maximum_abs_error": 1.1587952819525071e-14,
+  "median_ms": {
+    "full_s": 665.9736498259008,
+    "suffix_s": 362.19689436256886,
+    "bounded_s": 50.2970062661916
+  },
+  "p95_ms": {
+    "full_s": 800.487197563052,
+    "suffix_s": 682.1304332930594,
+    "bounded_s": 66.35966815520078
+  },
+  "median_sessions": {
+    "full_sessions": 2035.0,
+    "suffix_sessions": 1035.0,
+    "bounded_sessions": 150.5
+  },
+  "full_to_bounded_ratio": 13.240820861212008,
+  "suffix_to_bounded_ratio": 7.201162082007028,
+  "all_passed": true
+}

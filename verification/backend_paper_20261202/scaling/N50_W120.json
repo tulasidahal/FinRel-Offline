@@ -1,0 +1,58 @@
+{
+  "configuration": {
+    "universe_size": 50,
+    "non_index_series": 50,
+    "index_series": 0,
+    "sessions": 661,
+    "first_date": "2024-01-01",
+    "last_date": "2026-11-13",
+    "window": 120,
+    "max_lag": 5,
+    "min_obs": 80
+  },
+  "compiled_implementation": {
+    "library": "Numba",
+    "version": "0.68.1",
+    "decorator": "numba.njit(cache=True)",
+    "backend": "LLVM native CPU code via Numba/llvmlite; no GPU",
+    "jit_compile_warmup_s_excluded": 0.3927170396782458,
+    "total_update_call_s": 0.032471987418830395,
+    "update_p50_ms": 0.047449953854084015,
+    "update_p95_ms": 0.07121218368411064,
+    "sessions_per_update_call_s": 20356.006901403525,
+    "peak_rss_mb": 220.16796875,
+    "state_array_bytes": 864400,
+    "correctness_vs_numpy": {
+      "all_passed": true,
+      "count_mismatches": 0,
+      "null_mismatches": 0,
+      "max_abs_error": 5.384581669432009e-15
+    }
+  },
+  "numpy_exhaustive": {
+    "snapshot_repetitions": 5,
+    "snapshot_median_s": 0.0015357830561697483,
+    "snapshot_p95_s": 0.0017323017120361329,
+    "total_measured_snapshot_s": 0.007834087125957012,
+    "peak_rss_mb": 220.78515625
+  },
+  "duckdb_sql": {
+    "query": "self-join on session_idx+lag, pairwise count and CORR aggregation",
+    "threads": 4,
+    "table_load_s_excluded_from_query_latency": 0.024698908906430006,
+    "snapshot_repetitions": 10,
+    "snapshot_median_s": 0.09581499407067895,
+    "snapshot_p95_s": 0.10269519032444804,
+    "total_measured_snapshot_s": 0.9536992562934756,
+    "peak_rss_mb": 254.859375,
+    "correctness_vs_numpy": {
+      "all_passed": true,
+      "rows_got": 12250,
+      "rows_expected": 12250,
+      "mismatches": 0,
+      "max_abs_error": 4.440892098500626e-16
+    }
+  },
+  "python_reference": null,
+  "note": "New execution on captured real adjusted returns; original timings are not expected to be equal. Original Python-object baseline dependency unavailable."
+}

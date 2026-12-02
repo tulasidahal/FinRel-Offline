@@ -1,0 +1,6 @@
+PASS: paper claim/table-export consistency checks completed.
+PASS: 455 ledger records, 600 replay trials, 15 scaling configurations, and table exports checked.
+PASS: operational capture summary checked (17 snapshots, 11,298 candidate records).
+PASS: figure regeneration from recorded replay/scaling CSVs completed.
+LIMIT: no raw-market experiments, maxT permutation runs, production temporal queries, or original 661-date scaling experiment were rerun.
+LIMIT: operational input and candidate-level reference data remain local-only pending redistribution approval.

@@ -1,0 +1,89 @@
+{
+  "origin": "new real adjusted SQL reconstruction, not original publication schedule",
+  "rows": [
+    {
+      "model": "adjusted_raw",
+      "date": "2026-10-29",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_raw",
+      "date": "2026-10-30",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_raw",
+      "date": "2026-11-02",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_raw",
+      "date": "2026-11-03",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_raw",
+      "date": "2026-11-04",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_raw",
+      "date": "2026-11-05",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_raw",
+      "date": "2026-11-06",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_raw",
+      "date": "2026-11-13",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-10-29",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-10-30",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-11-02",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-11-03",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-11-04",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-11-05",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-11-06",
+      "finite_candidates": 1900
+    },
+    {
+      "model": "adjusted_market_residualized",
+      "date": "2026-11-13",
+      "finite_candidates": 1900
+    }
+  ],
+  "adjusted_total": 30400,
+  "raw_basis": "unavailable in this runtime",
+  "expected_adjusted_total": 30400,
+  "expected_total_with_daywise": 32300
+}

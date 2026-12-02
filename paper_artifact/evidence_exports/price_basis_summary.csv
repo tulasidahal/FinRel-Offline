@@ -1,0 +1,13 @@
+﻿Metric,Value,Unit,Ledger row index
+Matched keys,540520,keys,312
+Price-basis mismatches > NPR 0.01,308005,keys,311
+Price-basis divergence rate,0.5698309035743359,proportion,313
+Symbols with mismatches,370,symbols,314
+Consecutive mismatching pairs with valid ratios,306448,pairs,320
+Consecutive pairs with ratio change <1%,287776,pairs,321
+Share of valid consecutive pairs with ratio change <1%,0.9390695974520963,proportion,322
+Ratio steps >=5%,1660,events,323
+Ratio steps >=20%,388,events,324
+Unmatched adjusted-source keys,209,keys,359
+Top-10 symbols share of mismatches,0.10559244168114154,proportion,317
+Top-20 symbols share of mismatches,0.2030778721124657,proportion,319

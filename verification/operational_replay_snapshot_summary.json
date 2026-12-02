@@ -1,0 +1,18 @@
+{
+  "source_archive": "user-uploaded reference_outputs.zip",
+  "archive_sha256": "b28ba9e3267ca8f7b4d682c3b555ae2a1acbf61b34b23231ccf6dcb88ba0e347",
+  "reference_files": 51,
+  "snapshots": 17,
+  "nonempty_snapshots": 15,
+  "empty_snapshots": 2,
+  "candidate_records_total": 11298,
+  "first_session": "2026-11-02",
+  "last_session": "2026-11-26",
+  "configuration": {
+    "window_sessions": 60,
+    "maximum_lag": 3,
+    "minimum_observations": 20,
+    "correlation_threshold": 0.5
+  },
+  "interpretation": "Separate operational shadow replay. Not the manuscript's 120-date, five-lag, 32,300-candidate research evaluation. Candidate-level reference JSON is retained only in the local reproduction package pending redistribution clearance."
+}

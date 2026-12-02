@@ -1,0 +1,26 @@
+{
+  "submitted_pdf_sha256": "4687223fdcd320064cb432dc739fd158b02bd1482bac87a983586607c49c210e",
+  "ledger_records": 455,
+  "table_I_rows": 11,
+  "table_II_rows": 3,
+  "table_III_recorded_trials": 600,
+  "table_IV_rows": 5,
+  "table_V_configurations": 15,
+  "synthetic_suite_rows": 7,
+  "temporal_fixture_metrics": 14,
+  "operational_capture": {
+    "snapshots": 17,
+    "nonempty_snapshots": 15,
+    "empty_snapshots": 2,
+    "candidate_records": 11298
+  },
+  "paper_claim_verification": "PASS",
+  "figure_regeneration": "PASS",
+  "raw_market_experiments_rerun": false,
+  "limitations": [
+    "Tables I, II and IV are ledger-derived table exports; original raw source/query outputs are not included.",
+    "The detailed 7,144 intermediate and 264 exhaustive-reference comparison logs are not included.",
+    "Original maxT null maxima, raw market inputs, original temporal database and some milestone dependencies are not included.",
+    "Operational inputs and candidate-level reference outputs are local-only pending redistribution clearance."
+  ]
+}

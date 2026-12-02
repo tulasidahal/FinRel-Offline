@@ -1,0 +1,4 @@
+﻿Method,Median latency (ms),p95 latency (ms),Median replayed sessions,Timed trials,Evidence
+Full recomputation,195.728040500,214.056619951,2035.0,600,Recorded 600-trial CSV
+Checkpoint-suffix replay,103.086901000,197.762218649,1035.0,600,Recorded 600-trial CSV
+Bounded-window replay,18.494730500,22.249061201,150.5,600,Recorded 600-trial CSV

@@ -1,0 +1,4 @@
+﻿Specification,Max |r|,Null q.95,Minimum adjusted p,FWER alpha,Discoveries,Family size,Ledger row indices
+Adjusted raw,0.448548179492568,0.692385556289376,0.994,0.05,0,1900,423;422;29;28
+"Adjusted, market-residualized",0.514403266795289,0.610775707997657,0.143,0.05,0,1900,425;424;34;33
+Daywise raw,0.491660458364631,0.673135379625253,0.9254,0.05,0,1900,427;426;52;51

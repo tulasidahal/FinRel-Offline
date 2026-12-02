@@ -1,0 +1,149 @@
+{
+  "actual": {
+    "adjusted_rows": 540729,
+    "adjusted_symbols": 479,
+    "adjusted_dates": 6642,
+    "adjusted_duplicate_groups": 0,
+    "adjusted_conflicting_groups": 0,
+    "adjusted_unique_keys": 540729,
+    "adjusted_nonpositive_closes": 159,
+    "adjusted_first_date": "1997-07-20",
+    "adjusted_last_date": "2026-11-13",
+    "recent_adjusted_rows": 217119,
+    "recent_adjusted_dates": 661,
+    "raw_rows": 553176,
+    "raw_symbols": 479,
+    "raw_dates": 6642,
+    "raw_duplicate_groups": 1640,
+    "raw_conflicting_groups": 0,
+    "raw_unique_keys": 551536,
+    "raw_nonpositive_closes": 5,
+    "raw_first_date": "1997-07-20",
+    "raw_last_date": "2026-11-13",
+    "matched_keys": 540522,
+    "unmatched_adjusted_keys": 207,
+    "mismatch_keys": 309104,
+    "equal_keys": 231418,
+    "consecutive_valid_ratios": 307549,
+    "stable_ratios": 288939,
+    "ratio_steps_5pct": 1657,
+    "ratio_steps_20pct": 387,
+    "mismatch_symbols": 370,
+    "top10_share": 0.10521701433821626,
+    "top20_share": 0.20269876805217663
+  },
+  "paper_comparison": {
+    "adjusted_rows": {
+      "actual": 540729,
+      "paper": 540729,
+      "match": true
+    },
+    "raw_rows": {
+      "actual": 553176,
+      "paper": 553176,
+      "match": true
+    },
+    "adjusted_symbols": {
+      "actual": 479,
+      "paper": 479,
+      "match": true
+    },
+    "raw_symbols": {
+      "actual": 479,
+      "paper": 479,
+      "match": true
+    },
+    "adjusted_dates": {
+      "actual": 6642,
+      "paper": 6642,
+      "match": true
+    },
+    "raw_dates": {
+      "actual": 6642,
+      "paper": 6642,
+      "match": true
+    },
+    "adjusted_duplicate_groups": {
+      "actual": 0,
+      "paper": 0,
+      "match": true
+    },
+    "raw_duplicate_groups": {
+      "actual": 1640,
+      "paper": 1640,
+      "match": true
+    },
+    "raw_conflicting_groups": {
+      "actual": 0,
+      "paper": 0,
+      "match": true
+    },
+    "raw_unique_keys": {
+      "actual": 551536,
+      "paper": 551536,
+      "match": true
+    },
+    "adjusted_nonpositive_closes": {
+      "actual": 159,
+      "paper": 159,
+      "match": true
+    },
+    "matched_keys": {
+      "actual": 540522,
+      "paper": 540520,
+      "match": false
+    },
+    "unmatched_adjusted_keys": {
+      "actual": 207,
+      "paper": 209,
+      "match": false
+    },
+    "mismatch_keys": {
+      "actual": 309104,
+      "paper": 308005,
+      "match": false
+    },
+    "equal_keys": {
+      "actual": 231418,
+      "paper": 232515,
+      "match": false
+    },
+    "consecutive_valid_ratios": {
+      "actual": 307549,
+      "paper": 306448,
+      "match": false
+    },
+    "stable_ratios": {
+      "actual": 288939,
+      "paper": 287776,
+      "match": false
+    },
+    "ratio_steps_5pct": {
+      "actual": 1657,
+      "paper": 1660,
+      "match": false
+    },
+    "ratio_steps_20pct": {
+      "actual": 387,
+      "paper": 388,
+      "match": false
+    },
+    "mismatch_symbols": {
+      "actual": 370,
+      "paper": 370,
+      "match": true
+    },
+    "recent_adjusted_rows": {
+      "actual": 217119,
+      "paper": 217118,
+      "match": false
+    },
+    "recent_adjusted_dates": {
+      "actual": 661,
+      "paper": 661,
+      "match": true
+    }
+  },
+  "complete": true,
+  "all_checked_match": false
+}

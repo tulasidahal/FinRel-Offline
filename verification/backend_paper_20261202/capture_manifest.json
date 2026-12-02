@@ -1,0 +1,43 @@
+{
+  "schema": "finrel-paper-capture-v1",
+  "captured_at_utc": "2026-12-02T07:32:21.635125+00:00",
+  "cutoff": "2026-11-13",
+  "data_semantics": "current database rows at export; not authenticated historical vintage; two sources not atomically captured",
+  "redistribution": "PRIVATE until separately authorized",
+  "files": {
+    "adjusted": {
+      "name": "adjusted.csv.gz",
+      "sha256": "55490a5af4b41f138e90bb45c2473c9ec89c9962f6e253a3bb7b9042e9d5c4d6",
+      "rows": 540729,
+      "scanned": 544797,
+      "model": "livedata.DaywiseAdjusted",
+      "date_mode": "epoch",
+      "field_mapping": {
+        "symbol": "symbol",
+        "date": "date",
+        "open": "open",
+        "high": "high",
+        "low": "low",
+        "close": "close",
+        "volume": "volume"
+      }
+    },
+    "raw": {
+      "name": "raw.csv.gz",
+      "sha256": "6d4899ff97483a0ca92e783fa70bd10e954d2d9bb195047586e4e1b5bff23b56",
+      "rows": 553176,
+      "scanned": 557244,
+      "model": "livedata.DaywiseLiveData",
+      "date_mode": "iso",
+      "field_mapping": {
+        "symbol": "symbol",
+        "date": "date",
+        "open": "open",
+        "high": "high",
+        "low": "low",
+        "close": "close",
+        "volume": "volume"
+      }
+    }
+  }
+}

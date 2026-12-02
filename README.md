@@ -1,361 +1,48 @@
-# FinRel — Discovering Evolving Cross-Asset Dependencies from Multisource Financial Time Series
+# FinRel — Versioned Financial Data Management for Incremental Discovery of Evolving Cross-Asset Dependencies
 
-## Overview
+FinRel maintains rolling cross-asset dependency candidates and supports bounded correction replay and bitemporal retrieval. This artifact accompanies the submitted ICDE 2027 Industry & Application paper on Lagani Sutra / NEPSE. Candidates are exploratory associations, not validated trading signals.
 
-FinRel is a temporal financial dependency discovery system developed within **Laganisutra**, a deployed financial analytics platform for the Nepal Stock Exchange (NEPSE).
+## Real-data paper experiment
 
-The system identifies evolving relationships between financial assets through rolling-window analysis, directed lead–lag correlation, vectorized computation and incremental dependency maintenance.
+The primary workflow uses **120 observed dates, five positive lags, 80 minimum observations, 20 securities and 19,999 maxT permutations per specification**. A December 2, 2026 backend capture of actual adjusted and unadjusted OHLCV through November 13 independently produced 32,300 candidate versions (30,400 adjusted + 1,900 daywise), with no padding. All five temporal query counts and independent oracle checks passed. All three latest-window statistical families returned zero discoveries. All 600 correction trials per method and all 15 scaling configurations completed successfully.
 
-This repository provides an independent, self-contained reproducibility artifact containing real-world captured financial inputs, original computation code, selected production reference outputs and automated verification tools.
+| Experiment | Submitted paper | New backend execution |
+|---|---|---|
+| Source rows adjusted/raw | 540,729 / 553,176 | same counts; nine audit metrics differ |
+| Candidate versions | 32,300 | 32,300; reconstructed schedule |
+| maxT minimum adjusted p (three models) | 0.9940 / 0.1430 / 0.9254 | 0.9940 / 0.1413 / 0.92455 |
+| Correction comparisons | 7,144 / 264 | 7,144 / 264; all passed |
+| Scaling | 15 configurations | 15/15 Numba and SQL agree with NumPy |
 
-No access to the production database, external API or another research repository is required.
+The original historical source identity and snapshot schedule are not authenticated. Matching row counts do not imply identical candidate values. New measurements are not replacements for the submitted results. The original Python-object baseline and 6,786,800-row temporal fixture were not rerun. Original synthetic-validation evidence is archived only; no synthetic market data are used in the new workflow.
 
-## 1. Key Features
+## Install and reproduce
 
-- Evolving cross-asset dependency discovery.
-- Directed lead–lag correlation analysis.
-- Rolling-window financial time-series processing.
-- Integration of raw and adjusted market price histories.
-- Missing-observation handling.
-- Vectorized dependency computation.
-- Incremental dependency maintenance.
-- Full vectorized rebuild verification.
-- Temporal candidate snapshots.
-- Database-independent offline reproduction.
-- SHA-256 input and computation-source integrity verification.
-- Cross-platform numerical result verification.
+The combined distribution includes both real OHLCV files under `data/finrel_paper_capture/`. No database, separate data download or credentials are needed. Install Python 3.12 and the dependencies, then run from this directory:
 
-The generated relationships represent exploratory statistical candidates rather than confirmed causal relationships or independently validated trading signals.
+```sh
+python -m pip install -r requirements-paper.txt
+python reproduce.py --mode verify
+python reproduce.py --mode paper
+```
 
-## 2. Dataset and Experimental Capture
+For all supported paper workloads (including 600 correction trials per method and 15 scaling configurations):
 
-The experimental inputs originate from publicly accessible financial market information associated with the Nepal Stock Exchange and captured during execution of the FinRel pipeline on the Laganisutra production infrastructure.
+```sh
+python reproduce.py --mode full --output runs/full_run
+```
 
-| Parameter | Description |
-|---|---|
-| Market | Nepal Stock Exchange (NEPSE) |
-| Experimental period | November 2–26, 2026 |
-| Capture date | November 29, 2026 |
-| Newly computed sessions | 15 |
-| Preserved prior snapshots | 2 |
-| Total verified snapshots | 17 |
-| Recorded source calls | 32 |
-| Observed symbol universe | 478–480 |
-| Rolling window | 60 observed sessions |
-| Maximum lag | 3 |
-| Minimum observations | 20 |
-| Correlation threshold | 0.5 |
-| Candidate records | 11,298 |
+The runner verifies input hashes, explicitly permits the known source drift, and compares fresh results with the saved backend summaries. Full execution can be resource-intensive; use a separate analysis machine. Use a new output directory for each run. See [PAPER_REAL_DATA.md](PAPER_REAL_DATA.md) for manual commands.
 
-The recorded inputs preserve the values, ordering and relevant data types observed at the original computation boundary.
+**Redistribution notice:** the capture manifest still states PRIVATE until separately authorized. This combined ZIP is directly executable locally; publish its data to GitHub only after securing redistribution authorization. See [PUBLISH.md](PUBLISH.md).
 
-No synthetic data or fabricated experimental measurements are used in the captured experiment.
+## Evidence
 
-### Data Semantics
+- [Submitted PDF and original evidence](paper_artifact/README.md): 455-record ledger, Tables I–V, recorded benchmarks and figure scripts.
+- [Actual backend execution](verification/backend_paper_20261202/README.md): source audit, statistical results, temporal queries, correction replay and scaling.
+- [Separate operational replay](OPERATIONAL_REPLAY.md): earlier 60-session/three-lag experiment, 11,298 records across 17 snapshots, not the manuscript workload.
+- [Data availability](DATA_AVAILABILITY.md) and [publishing guide](PUBLISH.md).
 
-The captured price histories reflect revised-now market data rather than independently verified historical point-in-time data vintages.
+The submitted PDF is unchanged. Code is offline-only; live server adapters are not included.
 
-The observed session calendar is derived from available raw market records and is not an authoritative exchange calendar.
-
-For example, November 12, 2026 contains only 13 observed raw and adjusted price rows. Such limited-coverage sessions are retained as observed rather than silently removed or replaced.
-
-The artifact preserves these source characteristics to reproduce the captured experiment faithfully.
-
-## 3. System Architecture
-
-The original production implementation retrieves financial information through read-only source adapters.
-
-The offline artifact replaces live source access with recorded input playback while preserving the original computation logic.
-
-The reproduction workflow consists of:
-
-1. Verification of captured input data and computation-source integrity.
-2. Restoration of captured prior state where applicable.
-3. Recorded source-call playback.
-4. Construction of rolling financial time-series windows.
-5. Handling of missing market observations.
-6. Vectorized directed lead–lag correlation computation.
-7. Incremental dependency maintenance.
-8. Candidate extraction using the configured threshold.
-9. Verification against vectorized rebuild results.
-10. Generation of temporal candidate snapshots.
-11. Comparison against captured production reference outputs.
-
-The captured experiment uses both vectorized rebuild and in-process incremental execution modes.
-
-Vectorized rebuilds are performed when required by the computation state or changing kernel signature.
-
-## 4. Repository Structure
-
-    finrel_shadow/
-
-    inputs/
-        calls/
-        prior/
-        manifest.json
-
-    reference_outputs/
-    verification/
-
-    replay.py
-    verify_reproduction.py
-    compare_outputs.py
-    requirements.txt
-    .python-version
-    .gitignore
-    README.md
-
-| Component | Description |
-|---|---|
-| `finrel_shadow/` | Original FinRel computation package |
-| `inputs/` | Recorded real-world inputs and applicable prior state |
-| `reference_outputs/` | Selected original production reference results |
-| `verification/` | Verification digests, receipts and validation records |
-| `replay.py` | Offline experiment execution |
-| `verify_reproduction.py` | Candidate and numerical result verification |
-| `compare_outputs.py` | Original strict output comparison utility |
-| `requirements.txt` | Required Python dependencies |
-
-## 5. Installation
-
-### Requirements
-
-- Python 3.12
-- Django 4.2
-- NumPy 2.2.3
-- Pandas 2.3.3
-- pip
-- Windows or Linux
-
-No MySQL, ClickHouse, Docker, GPU or external database service is required for offline reproduction.
-
-### Windows PowerShell
-
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    python -m pip install -r requirements.txt
-
-### Linux
-
-    python3.12 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install -r requirements.txt
-
-The specified dependencies are intended for an isolated research reproduction environment rather than a publicly accessible Django web service.
-
-## 6. Reproducing the Experiment
-
-### Step 1 — Verify Input Integrity
-
-    python replay.py --inputs inputs --verify-only
-
-Expected output:
-
-    Verified input and computation code hashes: finrel_shadow 32 source calls
-
-This step verifies the captured input files and original computation-source hashes before execution.
-
-### Step 2 — Execute Offline Replay
-
-    python replay.py --inputs inputs --output replayed
-
-The experiment reconstructs the temporal dependency snapshots using captured real-world financial inputs.
-
-Example principal result fields for November 26, 2026:
-
-    {
-      "status": "observed_candidate_snapshot",
-      "mode": "incremental_in_process",
-      "symbols": 480,
-      "window": 60,
-      "max_lag": 3,
-      "min_obs": 20,
-      "threshold": 0.5,
-      "tested_directed_lag_slots": 689760,
-      "finite_directed_lag_scores": 367481,
-      "candidate_count": 862,
-      "verification": "vectorized_rebuild_agreement",
-      "statistical_validation": "not_performed",
-      "data_semantics": "revised_now_not_point_in_time"
-    }
-
-Execution times, run identifiers and machine-specific output paths may differ between runs.
-
-Use a fresh output directory for each experiment execution.
-
-### Step 3 — Verify Reproduced Results
-
-    python verify_reproduction.py --replayed replayed
-
-Observed verification output on the validated Windows environment:
-
-    MATCH context.json 17 artifacts
-    MATCH manifest.json 17 artifacts
-    NUMERICAL MATCH {
-      "absolute_tolerance": 1e-12,
-      "candidate_rows": 11298,
-      "maximum_absolute_difference": 2.886579864025407e-15,
-      "nonidentical_scores": 132,
-      "order_checked": false,
-      "snapshots": 17
-    }
-    PASS: selected captured server results reproduced; production timing and historical paper parity are not tested.
-
-The number of non-identical floating-point scores and maximum numerical difference may vary across supported numerical environments.
-
-## 7. Experimental Results
-
-### Daily Dependency Discovery
-
-| Trading Date | Symbols | Tested Directed Lag Slots | Finite Scores | Candidates |
-|---|---:|---:|---:|---:|
-| 2026-11-02 | 478 | 684,018 | 363,877 | 699 |
-| 2026-11-03 | 478 | 684,018 | 363,901 | 635 |
-| 2026-11-04 | 478 | 684,018 | 362,991 | 623 |
-| 2026-11-05 | 478 | 684,018 | 364,347 | 637 |
-| 2026-11-06 | 478 | 684,018 | 365,343 | 637 |
-| 2026-11-12 | 478 | 684,018 | 365,338 | 683 |
-| 2026-11-13 | 478 | 684,018 | 364,347 | 696 |
-| 2026-11-17 | 479 | 686,886 | 363,674 | 711 |
-| 2026-11-18 | 479 | 686,886 | 363,005 | 773 |
-| 2026-11-19 | 479 | 686,886 | 363,000 | 813 |
-| 2026-11-20 | 480 | 689,760 | 364,350 | 857 |
-| 2026-11-23 | 480 | 689,760 | 365,391 | 902 |
-| 2026-11-24 | 480 | 689,760 | 367,039 | 894 |
-| 2026-11-25 | 480 | 689,760 | 367,097 | 876 |
-| 2026-11-26 | 480 | 689,760 | 367,481 | 862 |
-| **Total candidates** | | | | **11,298** |
-
-The candidate total represents accumulated candidate records across the newly computed temporal snapshots, rather than 11,298 unique cross-asset relationships.
-
-### Computation Modes
-
-| Computation Mode | Sessions |
-|---|---:|
-| Vectorized rebuild | 3 |
-| Incremental in-process | 12 |
-| **Total** | **15** |
-
-Vectorized rebuilds occurred on November 2, November 17 and November 20, 2026.
-
-All 15 newly computed sessions reported vectorized rebuild agreement.
-
-## 8. Cross-Platform Reproducibility
-
-The FinRel artifact was successfully validated in a native Windows environment on November 29, 2026.
-
-### Validated Environment
-
-| Component | Version |
-|---|---|
-| Operating system | Windows |
-| Machine architecture | AMD64 |
-| Python | 3.12.10 |
-| Django | 4.2 |
-| NumPy | 2.2.3 |
-| Pandas | 2.3.3 |
-
-### Numerical Verification Results
-
-| Metric | Observed Result |
-|---|---:|
-| Verified snapshots | 17 |
-| Context artifacts matched | 17 |
-| Selected manifest artifacts matched | 17 |
-| Candidate records compared | 11,298 |
-| Identical correlation scores | 11,166 |
-| Non-identical correlation scores | 132 |
-| Maximum absolute difference | 2.886579864025407e-15 |
-| Absolute tolerance | 1e-12 |
-| Ranking order checked | No |
-| Overall verification | PASS |
-
-The numerical differences are consistent with floating-point variation across numerical computation environments.
-
-The observed maximum absolute difference is below the configured numerical acceptance threshold.
-
-Numerical equivalence is explicitly distinguished from bitwise identity.
-
-Candidate identity and other compared non-correlation fields must match according to the verifier. Correlation scores are compared using the stated absolute numerical tolerance.
-
-Candidate ordering is not independently verified, and exact ranking equivalence is therefore not claimed.
-
-No original computation algorithms, captured inputs or production reference values were modified to obtain numerical agreement.
-
-Linux-based local replay validation was also performed during artifact preparation using a minimal Django command-harness substitute.
-
-The subsequent native Windows execution verified the reproduction workflow using the installed Django, NumPy and Pandas dependencies.
-
-## 9. Reproducibility and Data Integrity
-
-The artifact preserves:
-
-- Original captured financial input values.
-- Recorded source-call ordering.
-- Relevant input data types and numerical precision.
-- Original dependency computation algorithms.
-- Rolling-window and lag configuration.
-- Applicable prior temporal snapshots.
-- Selected production reference outputs.
-- Input and computation-source SHA-256 hashes.
-- Original experiment completion and result-hash receipts.
-
-The verification mechanism evaluates the selected context artifacts, manifest fields, candidate identities and numerical correlation scores.
-
-Machine-dependent execution metadata, local runtime measurements and generated run identifiers are excluded from deterministic comparisons where appropriate.
-
-Original capture receipts are retained for provenance. They do not imply that every intermediate production output is distributed.
-
-No production benchmark measurements have been fabricated, modified or substituted.
-
-## 10. Data Availability
-
-The experimental inputs are derived from publicly accessible financial market information associated with the Nepal Stock Exchange.
-
-The repository includes the captured input datasets and selected reference results required to reproduce the supplied FinRel experiment independently.
-
-Production database credentials, private configuration files and full internal server logs are not required for offline execution.
-
-Original capture metadata is retained for provenance. Historical capture classifications relate to the original export workflow.
-
-Public accessibility of the underlying financial information is distinct from applicable licensing and redistribution terms.
-
-## 11. Scope and Limitations
-
-The artifact verifies the captured FinRel experiment covering November 2–26, 2026.
-
-Offline verification covers dependency computation, incremental maintenance, selected context and manifest fields, candidate identity and numerical correlation agreement.
-
-The following limitations apply:
-
-- Captured financial histories are revised-now data rather than independently verified historical point-in-time data.
-- The observed session calendar is not an authoritative exchange calendar.
-- Market coverage varies across observed sessions.
-- Candidate ranking order is not independently verified.
-- Statistical significance validation was not performed in the captured experiment.
-- Correlation candidates do not establish causality.
-- Predictive profitability and trading strategy performance are not established.
-- The supplied capture does not independently verify experiments performed on other historical periods.
-- Offline replay does not reproduce production database latency, network throughput, infrastructure resource consumption or production availability.
-
-Local execution times must not be interpreted as original production benchmark measurements.
-
-## 12. Research Context
-
-FinRel was developed as part of ongoing research into temporal dependency discovery, incremental financial analytics, scalable time-series processing and evolving cross-asset relationships.
-
-This repository accompanies research prepared for the **IEEE International Conference on Data Engineering (ICDE 2027), Industry and Application Track**.
-
-The artifact supports transparent, reproducible and independent evaluation of the captured temporal dependency discovery methodology.
-
-## 13. Citation
-
-If you use this repository or its methodology in academic research, please cite the associated research paper when its final bibliographic information becomes available.
-
-## 14. License
-
-Code and dataset licensing terms are to be specified by the repository maintainers, subject to applicable ownership and redistribution conditions.
-
-## 15. Acknowledgments
-
-This work utilizes financial market information associated with the Nepal Stock Exchange and the financial data processing infrastructure developed within Laganisutra.
+After the fresh runs, use `python verify_new_run.py --run runs/full_run/paper --replay runs/full_run/replay --scaling runs/full_run/scaling` to compare selected summaries to the saved backend evidence (not historical paper parity).

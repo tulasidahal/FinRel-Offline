@@ -1,0 +1,8 @@
+﻿Suite,Case,Coefficient,Planted lag,Permutations per replicate,Reported result,Panel definition,Ledger row indices
+Higher-replication planted-edge suite,"Planted AR(1), coefficient 0.9",0.9,2,999,93/100 = 0.9300,100 planted panels; separate from coefficient sweep,40;44;45;46
+Higher-replication global-null suite,Global-null family-wise error,,,999,4/100 = 0.0400,100 null panels; 4/100 rejections,42;46
+Coefficient sweep,Planted coefficient 0.2,0.2,lag 2,199,0/20 = 0.0000,20 planted panels; 0/20 detections,380;385
+Coefficient sweep,Planted coefficient 0.4,0.4,lag 2,199,7/20 = 0.3500,20 planted panels; 7/20 detections,381;385
+Coefficient sweep,Planted coefficient 0.6,0.6,lag 2,199,15/20 = 0.7500,20 planted panels; 15/20 detections,382;385
+Coefficient sweep,Planted coefficient 0.9,0.9,lag 2,199,17/20 = 0.8500,20 planted panels; 17/20 detections,383;385
+Coefficient sweep null check,Global-null family-wise error,,,199,0/30 = 0.0000,Separate 30-panel null check; 0/30 rejections,384;385

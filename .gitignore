@@ -1,0 +1,50 @@
+# Private or not-yet-cleared artifacts (do not commit blindly)
+inputs/
+run_outputs/
+private_captures/
+replayed*/
+.env
+.env.*
+*.sqlite*
+*.npz
+*.jsonl.gz
+*.csv.gz
+*.json.gz
+__pycache__/
+*.pyc
+.venv/
+
+# Real-data release requires explicit redistribution approval.
+reference_outputs/
+
+# Generated paper outputs and temporary compilation products
+paper_artifact/generated/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Real-data runs and private source captures
+venv/
+*.duckdb
+*.duckdb.wal
+*.sql
+private_captures/
+paper_run*/
+paper_replay*/
+paper_scaling*/
+*.nbc
+*.nbi
+
+finrel_paper_capture/
+finrel_paper_results*/
+finrel_paper_replay*/
+finrel_scaling_backend/
+FinRel-Real-Data-Inputs/
+*.tar.gz
+*.zip
+
+# Combined capture: force-add only after redistribution approval
+data/
+runs/

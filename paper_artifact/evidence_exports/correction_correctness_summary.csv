@@ -1,0 +1,8 @@
+﻿Metric,Value,Unit,Ledger row index / definition
+Intermediate six-sum comparisons,7144,comparisons,433
+Sampled exhaustive-reference comparisons,264,comparisons,386
+Maximum absolute correlation error,1.0047518372857667e-14,absolute correlation,65
+Correction positions,30,positions,70
+Repetitions per correction position,20,repetitions,71
+Total timed trials per method,600,trials,600 = 30 x 20; replay CSV
+Controlled correction magnitude,0.01,log-return units,69

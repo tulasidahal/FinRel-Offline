@@ -1,0 +1,54 @@
+{
+  "actual": {
+    "adjusted_rows": 540729,
+    "adjusted_symbols": 479,
+    "adjusted_dates": 6642,
+    "adjusted_duplicate_groups": 0,
+    "adjusted_conflicting_groups": 0,
+    "adjusted_unique_keys": 540729,
+    "adjusted_nonpositive_closes": 159,
+    "adjusted_first_date": "1997-07-20",
+    "adjusted_last_date": "2026-11-13",
+    "recent_adjusted_rows": 217118,
+    "recent_adjusted_dates": 661
+  },
+  "paper_comparison": {
+    "adjusted_rows": {
+      "actual": 540729,
+      "paper": 540729,
+      "match": true
+    },
+    "adjusted_symbols": {
+      "actual": 479,
+      "paper": 479,
+      "match": true
+    },
+    "adjusted_dates": {
+      "actual": 6642,
+      "paper": 6642,
+      "match": true
+    },
+    "adjusted_duplicate_groups": {
+      "actual": 0,
+      "paper": 0,
+      "match": true
+    },
+    "adjusted_nonpositive_closes": {
+      "actual": 159,
+      "paper": 159,
+      "match": true
+    },
+    "recent_adjusted_rows": {
+      "actual": 217118,
+      "paper": 217118,
+      "match": true
+    },
+    "recent_adjusted_dates": {
+      "actual": 661,
+      "paper": 661,
+      "match": true
+    }
+  },
+  "complete": false,
+  "all_checked_match": true
+}

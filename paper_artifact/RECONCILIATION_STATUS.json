@@ -1,0 +1,64 @@
+{
+  "source": "submitted six-page PDF, 455-row claims ledger, recorded replay/scaling exports, uploaded operational reference outputs",
+  "ledger_rows": 455,
+  "replay_trials": 600,
+  "scaling_configurations": 15,
+  "paper_experiment_configuration": {
+    "main_window_observed_dates": 120,
+    "maximum_positive_lag": 5,
+    "statistical_series": 20,
+    "candidate_versions": 32300,
+    "adjusted_candidate_versions": 30400,
+    "daywise_candidate_versions": 1900,
+    "real_data_maxT_permutations_per_specification": 19999
+  },
+  "operational_replay_configuration": {
+    "window_sessions": 60,
+    "maximum_lag": 3,
+    "snapshots": 17,
+    "nonempty_snapshots": 15,
+    "empty_snapshots": 2,
+    "candidate_records": 11298
+  },
+  "superseded_sql": "N=479 old two-query measurements were replaced with approved independent ten-query extended runs; N<=250 unchanged",
+  "superseded_maxT": {
+    "row_374_old_adjusted_raw_q95": 0.6925788220010086,
+    "row_422_final_adjusted_raw_q95_used_in_paper": 0.692385556289376,
+    "row_376_old_adjusted_market_residualized_q95": 0.6110234229910105,
+    "row_424_final_adjusted_market_residualized_q95_used_in_paper": 0.610775707997657,
+    "daywise_q95_row_426": 0.673135379625253
+  },
+  "extended_sql_evidence": {
+    "W=60": {
+      "p50_s": 7.325820928499525,
+      "p95_s": 8.363690132499231,
+      "sql_repetitions": 10
+    },
+    "W=120": {
+      "p50_s": 16.565029572499952,
+      "p95_s": 18.09385227970006,
+      "sql_repetitions": 10
+    },
+    "W=250": {
+      "p50_s": 24.399597727499895,
+      "p95_s": 27.094933003150068,
+      "sql_repetitions": 10
+    }
+  },
+  "verification": {
+    "paper_claim_check": "passed",
+    "table_exports": {
+      "table_I": 11,
+      "table_II": 3,
+      "table_III_trials": 600,
+      "table_IV": 5,
+      "table_V_configurations": 15
+    },
+    "figure_regeneration": "passed",
+    "operational_capture_integrity": "passed against supplied local input/reference receipts",
+    "raw_market_experiments_rerun": false
+  },
+  "submitted_pdf_sha256": "4687223fdcd320064cb432dc739fd158b02bd1482bac87a983586607c49c210e",
+  "data_limitation": "Original market inputs, raw maxT maxima, raw temporal query samples, and some experiment intermediates are not in the public package; public data redistribution rights remain unconfirmed.",
+  "public_repo_status": "GitHub-ready local package prepared; remote GitHub publication not performed or verified."
+}

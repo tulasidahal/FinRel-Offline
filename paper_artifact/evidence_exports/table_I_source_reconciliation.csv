@@ -1,0 +1,12 @@
+﻿Check,Adjusted,Daywise,Unit,Ledger row indices
+Source rows,540729,553176,rows,0;10
+Distinct symbols,479,479,symbols,1;11
+Observed dates,6642,6642,dates,2;12
+Duplicate symbol-date groups,0,1640,groups,6;13
+Conflicting duplicate groups,—,0,groups,14
+Unique consistent daywise keys,—,551536,keys,15
+Nonpositive closes,159,—,rows,5
+Unmatched adjusted-source keys,209,—,keys,359
+Matched keys across sources,—,540520,keys,16
+Close difference > NPR 0.01,—,308005 (56.98%),keys,17;311;312
+Close difference <= NPR 0.01,—,232515 (43.02%),keys,18;311;312
